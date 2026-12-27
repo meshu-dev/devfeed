@@ -48,6 +48,8 @@ jobs:
             - uses: Swatinem/rust-cache@v2
               with:
                   cache-on-failure: true
+                  # agent.yml reads this cache too
+                  shared-key: rust
 
             - name: Lint
               run: cargo clippy --all-targets -- -D warnings

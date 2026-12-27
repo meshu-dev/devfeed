@@ -26,6 +26,26 @@ This is a full-stack Laravel for Rust application with an Inertia + React + Type
 - Lint/format frontend: `npm run check` / `npm run check:fix`
 - Build frontend assets: `npm run build` (or `npm run build:ssr` for SSR)
 
+## Checks
+
+All of these must pass before a change is finished.
+
+- `cargo fmt --check`
+- `cargo clippy --all-targets -- -D warnings`
+- `cargo test`
+- `npm run types:check`
+- `npm run check`
+- `npm run build`
+
+## Rules
+
+- Every fix or feature comes with a test.
+- Never weaken, skip or delete a test to make a change pass.
+- Never change a migration that is already on `main`; add a new one.
+- Never add a dependency without asking first.
+- Never read or print `.env` files.
+- Keep a change to the task it is for.
+
 ## Conventions
 
 - Check the installed framework docs first. Never guess Laravel for Rust APIs from Laravel PHP or other Rust frameworks—use the `writing-laravel-rust-apps` skill to locate and read the exact Markdown docs for the installed `laravel-rust` version.

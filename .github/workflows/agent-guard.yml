@@ -1,0 +1,48 @@
+name: Agent guard
+
+# Fails an agent's pull request that goes beyond what agents may change. It runs from the main branch and never checks
+# out the pull request's code, so a pull request cannot change these rules for itself.
+on:
+    pull_request_target:
+        types: [opened, synchronize, reopened]
+
+permissions:
+    pull-requests: read
+
+jobs:
+    scope:
+        name: Agent scope
+        if: startsWith(github.head_ref, 'feature/agent-') || startsWith(github.head_ref, 'bug/agent-')
+        runs-on: ubuntu-latest
+        steps:
+            - name: Check the changed files
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  REPO: ${{ github.repository }}
+                  PR: ${{ github.event.pull_request.number }}
+                  MAX_LINES: 400
+              run: |
+                  # Columns: status, changed lines, path, path before a rename
+                  gh api --paginate "repos/$REPO/pulls/$PR/files" \
+                    --jq '.[] | [.status, .changes, .filename, (.previous_filename // .filename)] | @tsv' > files.tsv
+                  failed=0
+                  fail() { echo "::error::$1"; failed=1; }
+
+                  protected='^(\.github/|\.claude/|\.agents/|\.cargo/|\.env|\.npmrc$|\.gitattributes$|\.gitignore$|\.lerd\.yaml$|(.*/)?AGENTS\.md$|(.*/)?CLAUDE\.md$|Cargo\.(toml|lock)$|build\.rs$|rustfmt\.toml$|package(-lock)?\.json$|tsconfig\.json$|vite\.config\.ts$)'
+                  hits=$(cut -f3,4 files.tsv | tr '\t' '\n' | sort -u | grep -E "$protected" || true)
+                  [ -z "$hits" ] || fail "Changes protected files: $(echo "$hits" | tr '\n' ' ')"
+
+                  # New migrations are fine, but one that may already have run must stay as it is
+                  migrations=$(awk -F'\t' '$1 != "added" && ($3 ~ /^database\/migrations\// || $4 ~ /^database\/migrations\//) {print $4}' files.tsv)
+                  [ -z "$migrations" ] || fail "Changes existing migrations: $(echo "$migrations" | tr '\n' ' ')"
+
+                  removed=$(awk -F'\t' '($1 == "removed" && $3 ~ /^tests\//) || ($1 == "renamed" && $4 ~ /^tests\// && $3 !~ /^tests\//) {print $4}' files.tsv)
+                  [ -z "$removed" ] || fail "Deletes tests: $(echo "$removed" | tr '\n' ' ')"
+
+                  lines=$(awk -F'\t' '{n += $2} END {print n + 0}' files.tsv)
+                  [ "$lines" -le "$MAX_LINES" ] || fail "Changes $lines lines; the limit is $MAX_LINES. Split the issue into smaller ones."
+
+                  if cut -f3 files.tsv | grep -qE '^(src|database)/' && ! awk -F'\t' '$1 != "removed" {print $3}' files.tsv | grep -qE '^tests/.*\.rs$'; then
+                    fail "Changes the app's logic without changing a test."
+                  fi
+                  exit "$failed"
