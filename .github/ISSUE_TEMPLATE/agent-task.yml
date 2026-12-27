@@ -1,0 +1,34 @@
+name: Agent task
+description: A small, clear task that an agent can finish on its own
+body:
+    - type: textarea
+      id: problem
+      attributes:
+          label: Problem
+          description: What happens now, and how to see it
+      validations:
+          required: true
+    - type: textarea
+      id: expected
+      attributes:
+          label: Expected result
+      validations:
+          required: true
+    - type: textarea
+      id: checks
+      attributes:
+          label: Acceptance checks
+          description: Each one should be something a test can prove
+          value: |
+              - [ ] A test fails without this change and passes with it
+              - [ ]
+      validations:
+          required: true
+    - type: textarea
+      id: scope
+      attributes:
+          label: Out of scope
+          description: Files or behaviour that must stay as they are
+    - type: markdown
+      attributes:
+          value: Add the label `agent-ready` (Sonnet) or `agent-ready-opus` (Opus) when the task is ready to start. Add `bug` first if it is a fix.
