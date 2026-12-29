@@ -200,7 +200,10 @@ jobs:
             actions: read
             id-token: write
         steps:
+            # Without this, git pushes with the workflow's read-only token instead of the Claude app's
             - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
 
             # The action does not let Claude run cargo or npm on a pull request that a bot opened, so CI runs the checks after the push
             - uses: anthropics/claude-code-action@v1
