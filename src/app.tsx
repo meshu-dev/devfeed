@@ -14,21 +14,21 @@ const page = (element: ReactElement) => `<!DOCTYPE html>${renderToStaticMarkup(e
 export function createApp(db?: Database) {
     const app = new Hono();
 
-    app.get('/', async (c) => {
+    app.get('/', async (context) => {
         // Connects on the first visit, so the other pages work without a database
         db ??= connect().db;
-        return c.html(page(<FeedList articles={await latestArticles(db)} />));
+        return context.html(page(<FeedList articles={await latestArticles(db)} />));
     });
 
     app.use('*', serveStatic({ root: './dist/public' }));
 
-    app.notFound((c) => c.html(page(<ErrorPage status={404} message="Not Found" />), 404));
+    app.notFound((context) => context.html(page(<ErrorPage status={404} message="Not Found" />), 404));
 
-    app.onError((error, c) => {
+    app.onError((error, context) => {
         if (error instanceof HTTPException) return error.getResponse();
 
         console.error(error);
-        return c.html(page(<ErrorPage status={500} message="Server Error" />), 500);
+        return context.html(page(<ErrorPage status={500} message="Server Error" />), 500);
     });
 
     return app;

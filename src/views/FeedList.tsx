@@ -1,6 +1,5 @@
+import type { Article } from '../types';
 import { Layout } from './Layout';
-
-export type Article = { id: number; title: string; url: string; publishedAt: Date | null; siteName: string };
 
 const date = (value: Date) => value.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
