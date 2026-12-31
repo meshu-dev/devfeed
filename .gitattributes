@@ -3,6 +3,3 @@
 *.css diff=css
 *.html diff=html
 *.md diff=markdown
-*.rs diff=rust
-
-/CONTRIBUTING.md export-ignore

@@ -28,12 +28,12 @@ jobs:
                   failed=0
                   fail() { echo "::error::$1"; failed=1; }
 
-                  protected='^(\.github/|\.claude/|\.agents/|\.cargo/|\.env|\.npmrc$|\.gitattributes$|\.gitignore$|\.lerd\.yaml$|(.*/)?AGENTS\.md$|(.*/)?CLAUDE\.md$|Cargo\.(toml|lock)$|build\.rs$|rustfmt\.toml$|package(-lock)?\.json$|tsconfig\.json$|vite\.config\.ts$)'
+                  protected='^(\.github/|\.claude/|\.agents/|\.env|\.npmrc$|\.gitattributes$|\.gitignore$|\.lerd\.yaml$|(.*/)?AGENTS\.md$|(.*/)?CLAUDE\.md$|\.node-version$|drizzle\.config\.ts$|package(-lock)?\.json$|tsconfig\.json$|vite\.config\.ts$)'
                   hits=$(cut -f3,4 files.tsv | tr '\t' '\n' | sort -u | grep -E "$protected" || true)
                   [ -z "$hits" ] || fail "Changes protected files: $(echo "$hits" | tr '\n' ' ')"
 
                   # New migrations are fine, but one that may already have run must stay as it is
-                  migrations=$(awk -F'\t' '$1 != "added" && ($3 ~ /^database\/migrations\// || $4 ~ /^database\/migrations\//) {print $4}' files.tsv)
+                  migrations=$(awk -F'\t' '$1 != "added" && ($3 ~ /^drizzle\/.*\.sql$/ || $4 ~ /^drizzle\/.*\.sql$/) {print $4}' files.tsv)
                   [ -z "$migrations" ] || fail "Changes existing migrations: $(echo "$migrations" | tr '\n' ' ')"
 
                   removed=$(awk -F'\t' '($1 == "removed" && $3 ~ /^tests\//) || ($1 == "renamed" && $4 ~ /^tests\// && $3 !~ /^tests\//) {print $4}' files.tsv)
@@ -42,7 +42,7 @@ jobs:
                   lines=$(awk -F'\t' '{n += $2} END {print n + 0}' files.tsv)
                   [ "$lines" -le "$MAX_LINES" ] || fail "Changes $lines lines; the limit is $MAX_LINES. Split the issue into smaller ones."
 
-                  if cut -f3 files.tsv | grep -qE '^(src|database)/' && ! awk -F'\t' '$1 != "removed" {print $3}' files.tsv | grep -qE '^tests/.*\.rs$'; then
+                  if cut -f3 files.tsv | grep -qE '^(src|drizzle)/' && ! awk -F'\t' '$1 != "removed" {print $3}' files.tsv | grep -qE '^tests/.*\.tsx?$'; then
                     fail "Changes the app's logic without changing a test."
                   fi
                   exit "$failed"

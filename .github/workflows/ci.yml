@@ -2,7 +2,7 @@ name: CI
 
 on:
     push:
-        branches: [main, master, 0.x]
+        branches: [main]
     pull_request:
 
 permissions:
@@ -13,15 +13,15 @@ concurrency:
     cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-    rust:
-        name: Rust
+    checks:
+        name: Types, lint, tests and build
         runs-on: ubuntu-latest
         services:
             postgres:
                 image: postgres:18-alpine
                 env:
                     POSTGRES_PASSWORD: password
-                    POSTGRES_DB: laravel
+                    POSTGRES_DB: devfeed_testing
                 ports:
                     - 5432:5432
                 options: >-
@@ -30,42 +30,13 @@ jobs:
                     --health-timeout 5s
                     --health-retries 10
         env:
-            CARGO_TERM_COLOR: always
-            CARGO_INCREMENTAL: 0
-            # Override .cargo/config.toml's shared local build-dir for rust-cache...
-            CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
-            DATABASE_URL: postgres://postgres:password@127.0.0.1:5432/laravel
-        steps:
-            - uses: actions/checkout@v7
-
-            - uses: dtolnay/rust-toolchain@stable
-              with:
-                  components: rustfmt, clippy
-
-            - name: Check formatting
-              run: cargo fmt --check
-
-            - uses: Swatinem/rust-cache@v2
-              with:
-                  cache-on-failure: true
-                  # agent.yml reads this cache too
-                  shared-key: rust
-
-            - name: Lint
-              run: cargo clippy --all-targets -- -D warnings
-
-            - name: Test
-              run: cargo test
-
-    frontend:
-        name: Frontend
-        runs-on: ubuntu-latest
+            DATABASE_URL: postgres://postgres:password@127.0.0.1:5432/devfeed_testing
         steps:
             - uses: actions/checkout@v7
 
             - uses: actions/setup-node@v7
               with:
-                  node-version: 24
+                  node-version-file: .node-version
                   cache: npm
 
             - name: Install dependencies
@@ -77,5 +48,8 @@ jobs:
             - name: Lint and format
               run: npm run check
 
-            - name: Build assets
+            - name: Test
+              run: npm test
+
+            - name: Build
               run: npm run build

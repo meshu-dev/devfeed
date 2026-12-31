@@ -1,9 +1,10 @@
 *.log
 .DS_Store
 .env
+.env.local
+.env.test
 .env.backup
 .env.production
-/.cargo/config.local.toml
 /.codex
 /.cursor/
 /.idea
@@ -11,10 +12,12 @@
 /.vite
 /.vscode
 /.zed
-/bootstrap/ssr
+/dist
 /node_modules
+Thumbs.db
+# Left over from the Rust version
+/target
+/bootstrap
+/storage
 /public/build
 /public/hot
-/storage/framework/sessions/
-/target
-Thumbs.db

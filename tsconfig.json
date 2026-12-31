@@ -10,10 +10,7 @@
         "esModuleInterop": true,
         "skipLibCheck": true,
         "forceConsistentCasingInFileNames": true,
-        "types": ["vite/client", "node"],
-        "paths": {
-            "@/*": ["./resources/js/*"]
-        }
+        "types": ["node"]
     },
-    "include": ["resources/js/**/*.ts", "resources/js/**/*.tsx", "vite.config.ts"]
+    "include": ["src", "scripts", "tests", "drizzle.config.ts", "vite.config.ts"]
 }

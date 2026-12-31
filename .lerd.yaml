@@ -1,4 +1,5 @@
+node_version: '26'
 secured: true
-workers:
-    - queue
-    - vite
+proxy:
+    command: npm run dev
+    port: 8000
