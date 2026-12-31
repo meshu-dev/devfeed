@@ -4,15 +4,21 @@ import { HTTPException } from 'hono/http-exception';
 import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
+import { latestArticles } from './db/articles';
+import { connect, type Database } from './db/index';
 import { ErrorPage } from './views/ErrorPage';
-import { Welcome } from './views/Welcome';
+import { FeedList } from './views/FeedList';
 
 const page = (element: ReactElement) => `<!DOCTYPE html>${renderToStaticMarkup(element)}`;
 
-export function createApp() {
+export function createApp(db?: Database) {
     const app = new Hono();
 
-    app.get('/', (c) => c.html(page(<Welcome />)));
+    app.get('/', async (c) => {
+        // Connects on the first visit, so the other pages work without a database
+        db ??= connect().db;
+        return c.html(page(<FeedList articles={await latestArticles(db)} />));
+    });
 
     app.use('*', serveStatic({ root: './dist/public' }));
 
